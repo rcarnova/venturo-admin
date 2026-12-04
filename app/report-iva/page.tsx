@@ -212,12 +212,31 @@ export default async function ReportIVAPage() {
                       <td style={{ padding: "0.4rem 0" }}><span className="num" style={{ fontSize: "0.72rem", color: "var(--muted)" }}>{f.dataIncasso ? new Date(f.dataIncasso).toLocaleDateString("it-IT") : "—"}</span></td>
                     </tr>
                   ))}
+                  {/* Fatture "Da inviare" con data nel trimestre: entrano nell'IVA da versare, quindi vanno elencate */}
+                  {t.stimate.map((f) => (
+                    <tr key={`stimata-${f.nome}-${f.dataAttesa}`} style={{ borderTop: "1px solid var(--border)" }}>
+                      <td style={{ padding: "0.4rem 1rem 0.4rem 0", fontSize: "0.82rem", fontWeight: 500 }}>
+                        ⚑ {f.nome} <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.6rem", color: "#ffb400" }}>da emettere</span>
+                      </td>
+                      <td style={{ padding: "0.4rem 1rem 0.4rem 0" }}><span className="num">{formatEuro(f.importo)}</span></td>
+                      <td style={{ padding: "0.4rem 1rem 0.4rem 0" }}><span className="num" style={{ color: "#ffb400" }}>~{formatEuro(f.iva22)}</span></td>
+                      <td style={{ padding: "0.4rem 0" }}><span className="num" style={{ fontSize: "0.72rem", color: "var(--muted)" }}>{f.dataAttesa ? `emissione ${new Date(f.dataAttesa).toLocaleDateString("it-IT")}` : "—"}</span></td>
+                    </tr>
+                  ))}
                 </tbody>
                 <tfoot>
                   <tr>
                     <td colSpan={2} style={{ paddingTop: "0.5rem", fontFamily: "var(--font-mono)", fontSize: "0.65rem", color: "var(--muted)" }}>IVA a debito</td>
                     <td colSpan={2} style={{ paddingTop: "0.5rem" }}><span className="num" style={{ color: "var(--accent)", fontWeight: 700, fontSize: "0.9rem" }}>{formatEuro(t.ivaDebito)}</span></td>
                   </tr>
+                  {t.ivaDebitoStimato > 0 && (
+                    <tr>
+                      <td colSpan={2} style={{ paddingTop: "0.25rem", fontFamily: "var(--font-mono)", fontSize: "0.65rem", color: "var(--muted)" }}>
+                        IVA a debito — <span style={{ color: "#ffb400" }}>fatture da emettere</span>
+                      </td>
+                      <td colSpan={2} style={{ paddingTop: "0.25rem" }}><span className="num" style={{ color: "#ffb400", fontWeight: 600 }}>~+{formatEuro(t.ivaDebitoStimato)}</span></td>
+                    </tr>
+                  )}
                   {t.ivaCreditoFatture > 0 && (
                     <tr>
                       <td colSpan={2} style={{ paddingTop: "0.25rem", fontFamily: "var(--font-mono)", fontSize: "0.65rem", color: "var(--muted)" }}>
