@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { DB, queryAll, mapFattura, mapFatturaRicevuta, mapNotaSpese } from "@/lib/notion";
-import { formatEuro, formatDate, calcolaSaldoDinamico, proiettaSaldo } from "@/lib/utils";
+import { formatEuro, formatDate, calcolaSaldoDinamico, proiettaSaldo, toDateStr } from "@/lib/utils";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { TabNav } from "@/components/shared/TabNav";
 import { SALDO_BASE, MUTUO, FIDO_BANCARIO } from "@/lib/config";
@@ -38,6 +38,16 @@ async function getData() {
   const flussi = calcolaFlussi({ fatture, ricevute, anticipiSoci, today });
 
   const fattureAttese = fattureInForecast(fatture);
+
+  // Incassi recenti: fatture Pagata incassate negli ultimi 30 giorni. Una volta
+  // pagate escono dalle liste di forecast, qui restano visibili per controllo.
+  const oggiStr = toDateStr(today);
+  const da30 = new Date(today);
+  da30.setDate(da30.getDate() - 30);
+  const da30Str = toDateStr(da30);
+  const incassiRecenti = fatture
+    .filter((f) => f.status === "Pagata" && !f.fuoriStudio && f.dataIncasso && f.dataIncasso > da30Str && f.dataIncasso <= oggiStr)
+    .sort((a, b) => (b.dataIncasso ?? "").localeCompare(a.dataIncasso ?? ""));
   const totaleAttesoAll = fattureAttese.reduce((s, f) => s + f.incassoNetto, 0);
 
   // Inviata senza alcuna data prevista → aggregato senza timeline
@@ -93,11 +103,11 @@ async function getData() {
 
   const copertura = calcolaCopertura(SALDO_INIZIALE, flussi, FIDO_BANCARIO);
 
-  return { copertura, soci: riepilogoSoci(anticipiSoci), flussi90, flussiTutti: flussi, fattureAttese: fattureSenzaData, totaleAttesoAll, totaleAtteso, totRimborsi, saldoVincoli, saldoOttimistico, saldoAttuale: SALDO_INIZIALE, dataMinimoStr, usciteVincolate, usciteDiscrezionali, uscitePreviste, uscitePrevisteOltre90, nFattureInviate: fattureAttese.filter(f => f.status === "Inviata").length };
+  return { incassiRecenti, copertura, soci: riepilogoSoci(anticipiSoci), flussi90, flussiTutti: flussi, fattureAttese: fattureSenzaData, totaleAttesoAll, totaleAtteso, totRimborsi, saldoVincoli, saldoOttimistico, saldoAttuale: SALDO_INIZIALE, dataMinimoStr, usciteVincolate, usciteDiscrezionali, uscitePreviste, uscitePrevisteOltre90, nFattureInviate: fattureAttese.filter(f => f.status === "Inviata").length };
 }
 
 export default async function CassaPage() {
-  const { copertura, soci, flussi90, fattureAttese, totaleAtteso, totaleAttesoAll, totRimborsi, saldoVincoli, saldoOttimistico, saldoAttuale, dataMinimoStr, usciteVincolate, usciteDiscrezionali, uscitePreviste, uscitePrevisteOltre90, nFattureInviate } = await getData();
+  const { incassiRecenti, copertura, soci, flussi90, fattureAttese, totaleAtteso, totaleAttesoAll, totRimborsi, saldoVincoli, saldoOttimistico, saldoAttuale, dataMinimoStr, usciteVincolate, usciteDiscrezionali, uscitePreviste, uscitePrevisteOltre90, nFattureInviate } = await getData();
 
   const liquiditaTotale = saldoAttuale + FIDO_BANCARIO;
   // Il fido va confrontato col caso base, non col migliore: e' da quello che ti devi proteggere.
@@ -204,6 +214,25 @@ export default async function CassaPage() {
           )}
         </div>
       )}
+
+      {/* Incassi recenti */}
+      <div style={{ marginBottom: "2rem" }}>
+        <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.65rem", color: "var(--muted)", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+          Incassi recenti — ultimi 30 giorni (già nel saldo)
+        </div>
+        {incassiRecenti.length === 0 ? (
+          <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem", color: "var(--muted-2)" }}>Nessun incasso registrato negli ultimi 30 giorni.</div>
+        ) : (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+            {incassiRecenti.map((f) => (
+              <span key={f.id} style={{ fontFamily: "var(--font-mono)", fontSize: "0.65rem", background: "rgba(0,200,100,0.06)", border: "1px solid rgba(0,200,100,0.2)", borderRadius: "3px", padding: "0.25rem 0.6rem", color: "var(--text)" }}>
+                <span style={{ color: "var(--muted-2)", marginRight: "0.3rem" }}>{formatDate(f.dataIncasso)}</span>
+                {f.nome} <span style={{ color: "#00c864" }}>+{formatEuro(f.incassoNetto)}</span>
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Fatture attese */}
       {fattureAttese.length > 0 && (
