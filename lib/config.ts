@@ -3,8 +3,8 @@
 // Il tool aggiunge automaticamente tutti i pagamenti (fatture Pagata)
 // successivi a questa data.
 export const SALDO_BASE = {
-  importo: 1_682.73,
-  data: "2026-11-02", // riconciliato su estratto Banca Sella del 02/11/2026
+  importo: 6_155.42,
+  data: "2026-12-10", // saldo Banca Sella del 10/12/2026, dopo parcella Gattuso (726,78) e addebito VISA novembre (540,02)
 };
 
 // ─── Fido bancario ───────────────────────────────────────────────────────────
@@ -52,9 +52,9 @@ export const IVA_VERSATE: Record<string, string> = {
 // il saldo dinamico. Aggiornala solo insieme a una nuova riconciliazione.
 export const MUTUO = {
   importoRata: 136.79,
-  prossimaRata: new Date(2026, 10, 21), // 21 novembre 2026 — rata ottobre pagata il 21/10/2026
-  nRateRimanenti: 22,
-  totaleRimanente: 2_972.89, // 3_109.68 - 136.79
+  prossimaRata: new Date(2026, 11, 21), // 21 dicembre 2026 — rata novembre pagata il 21/11/2026
+  nRateRimanenti: 21,
+  totaleRimanente: 2_836.10, // 2_972.89 - 136.79
 };
 
 // ─── Costi ricorrenti mensili ─────────────────────────────────────────────────
