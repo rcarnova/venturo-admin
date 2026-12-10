@@ -183,13 +183,13 @@ export default async function CassaPage() {
       {copertura.length > 0 && (
         <div style={{ marginBottom: "2rem" }}>
           <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.65rem", color: "var(--muted)", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
-            Copertura anticipi — saldo fino al primo versamento IVA successivo
+            Anticipi soci, la cassa regge? Verifica fino al prossimo versamento IVA{copertura[0] ? ` (${formatDate(copertura[0].verificatoFino)})` : ""}
           </div>
           <div style={{ background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "6px", overflow: "hidden" }}>
             <div className="table-scroll">
               <table className="admin-table">
                 <thead>
-                  <tr><th>Data</th><th>Soci</th><th>Totale</th><th>Previsto, con le bozze</th><th>Prudente, solo fatture emesse</th></tr>
+                  <tr><th>Data</th><th>Soci</th><th>Totale</th><th>Se incassiamo anche le fatture da emettere</th><th>Solo con le fatture già emesse</th></tr>
                 </thead>
                 <tbody>
                   {copertura.map((c) => (
@@ -197,8 +197,8 @@ export default async function CassaPage() {
                       <td style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: c.inRitardo ? "#ff4444" : "var(--muted)" }}>{formatDate(c.data)}{c.inRitardo ? " ⚠ in ritardo" : ""}</td>
                       <td style={{ fontSize: "0.82rem", fontWeight: 500 }}>{c.soci.map((s) => `${s.socio} ${formatEuro(s.importo)}`).join(" · ")}</td>
                       <td><span className="num">{formatEuro(c.importo)}</span></td>
-                      <td><EsitoCella s={c.previsto} /></td>
-                      <td><EsitoCella s={c.prudente} /></td>
+                      <td><EsitoCella s={c.previsto} totale={c.importo} /></td>
+                      <td><EsitoCella s={c.prudente} totale={c.importo} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -343,19 +343,19 @@ export default async function CassaPage() {
 }
 
 const ESITO: Record<EsitoCopertura, { label: string; color: string }> = {
-  coperto: { label: "Coperto", color: "#00c864" },
-  solo_fido: { label: "Solo col fido", color: "#ffb400" },
-  non_coperto: { label: "Non coperto", color: "#ff4444" },
+  coperto: { label: "Ok, saldo sempre positivo", color: "#00c864" },
+  solo_fido: { label: "Serve il fido", color: "#ffb400" },
+  non_coperto: { label: "Non sostenibile, neanche col fido", color: "#ff4444" },
 };
 
-function EsitoCella({ s }: { s: ScenarioCopertura }) {
+function EsitoCella({ s, totale }: { s: ScenarioCopertura; totale: number }) {
   const e = ESITO[s.esito];
   return (
     <div>
       <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: e.color, fontWeight: 600 }}>{e.label}</span>
       <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.58rem", color: "var(--muted-2)", marginTop: "2px" }}>
-        minimo {formatEuro(s.saldoMinimo)} il {formatDate(s.dataMinimo)}
-        {s.esito !== "coperto" ? ` · pagabili senza fido ${formatEuro(s.massimoSenzaFido)}` : ""}
+        punto più basso {formatEuro(s.saldoMinimo)} il {formatDate(s.dataMinimo)}
+        {s.esito !== "coperto" ? ` · senza fido, massimo pagabile ${formatEuro(s.massimoSenzaFido)} su ${formatEuro(totale)}` : ""}
       </div>
     </div>
   );
