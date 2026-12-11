@@ -3,8 +3,8 @@
 // Il tool aggiunge automaticamente tutti i pagamenti (fatture Pagata)
 // successivi a questa data.
 export const SALDO_BASE = {
-  importo: 6_155.42,
-  data: "2026-12-10", // saldo Banca Sella del 10/12/2026, dopo parcella Gattuso (726,78) e addebito VISA novembre (540,02)
+  importo: 6_235.42,
+  data: "2026-12-11", // 6.155,42 del 10/12 + 80 € da Fogliarino (compensazione fatt. 9) ricevuti l'11/12
 };
 
 // ─── Fido bancario ───────────────────────────────────────────────────────────
