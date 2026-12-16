@@ -213,7 +213,7 @@ function anticipi(lista: AnticipoSocio[], today: Date): Flusso[] {
     const scaduta = d < today;
     return {
       id: `anticipo-${a.id}`, data: scaduta ? new Date(today) : d, dataOriginale: d, importo: -a.importo,
-      tipo: "anticipo_soci", label: `Anticipo ${a.socio}${scaduta ? " ⚠ in ritardo" : ""}`,
+      tipo: "anticipo_soci", label: `${a.tipo === "Compenso" ? "Anticipo" : a.tipo} ${a.socio}${scaduta ? " ⚠ in ritardo" : ""}`,
       certo: true, scaduta, discrezionale: true, socio: a.socio, anticipoId: a.id,
     } satisfies Flusso;
   });

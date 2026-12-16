@@ -13,12 +13,16 @@ export async function getAnticipiSoci(): Promise<AnticipoSocio[]> {
   return righe.sort((a, b) => a.data.localeCompare(b.data));
 }
 
-/** Totali per socio: pagato e ancora da pagare. */
+/** Totali per socio: compensi pagati e ancora da pagare. Rimborsi spese e
+ *  restituzioni di versamenti stanno a parte (altroDaPagare): sono soldi dovuti
+ *  al socio, non compenso. */
 export function riepilogoSoci(anticipi: AnticipoSocio[]) {
   const soci = Array.from(new Set(anticipi.map((a) => a.socio)));
   return soci.map((socio) => {
     const righe = anticipi.filter((a) => a.socio === socio);
-    const somma = (stato: AnticipoSocio["stato"]) => righe.filter((a) => a.stato === stato).reduce((s, a) => s + a.importo, 0);
-    return { socio, pagato: somma("Pagato"), pianificato: somma("Pianificato") };
+    const compensi = righe.filter((a) => a.tipo === "Compenso");
+    const somma = (lista: AnticipoSocio[], stato: AnticipoSocio["stato"]) => lista.filter((a) => a.stato === stato).reduce((s, a) => s + a.importo, 0);
+    const altro = righe.filter((a) => a.tipo !== "Compenso");
+    return { socio, pagato: somma(compensi, "Pagato"), pianificato: somma(compensi, "Pianificato"), altroDaPagare: somma(altro, "Pianificato") };
   });
 }

@@ -53,6 +53,9 @@ export interface FatturaRicevuta {
 
 // ─── ANTICIPI SOCI ───────────────────────────────────────────────────────────
 export type AnticipoStato = "Pianificato" | "Pagato";
+/** Compenso = anticipo sul compenso del socio. Rimborsi e restituzioni sono
+ *  uscite verso il socio che non contano nei suoi compensi. */
+export type AnticipoTipo = "Compenso" | "Rimborso spese" | "Restituzione versamento";
 export type Socio = "Rosario" | "Massimo";
 
 export interface AnticipoSocio {
@@ -61,6 +64,7 @@ export interface AnticipoSocio {
   data: string;      // pianificata, oppure data effettiva del bonifico se Pagato
   importo: number;
   stato: AnticipoStato;
+  tipo: AnticipoTipo;
 }
 
 // ─── SCADENZE IVA (calcolate dalle fatture) ──────────────────────────────────
