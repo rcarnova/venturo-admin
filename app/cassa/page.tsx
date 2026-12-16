@@ -208,7 +208,7 @@ export default async function CassaPage() {
           {soci.length > 0 && (
             <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap", fontFamily: "var(--font-mono)", fontSize: "0.6rem", color: "var(--muted-2)", marginTop: "0.5rem" }}>
               {soci.map((s) => (
-                <span key={s.socio}>{s.socio}: pagati {formatEuro(s.pagato)} · pianificati {formatEuro(s.pianificato)}</span>
+                <span key={s.socio}>{s.socio}: compensi pagati {formatEuro(s.pagato)} · pianificati {formatEuro(s.pianificato)}{s.altroDaPagare > 0 ? ` · rimborsi/restituzioni da pagare ${formatEuro(s.altroDaPagare)}` : ""}</span>
               ))}
             </div>
           )}

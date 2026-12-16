@@ -11,6 +11,7 @@ import type {
   Cliente,
   Deal,
   AnticipoSocio,
+  AnticipoTipo,
 } from "./types";
 import { calcolaTrimestre } from "./utils";
 
@@ -146,6 +147,11 @@ export function mapFattura(page: PageObjectResponse): Fattura {
   };
 }
 
+// Tipo vuoto = Compenso: le righe create prima del campo sono tutte compensi.
+function tipoAnticipo(v: string | null | undefined): AnticipoTipo {
+  return v === "Rimborso spese" || v === "Restituzione versamento" ? v : "Compenso";
+}
+
 export function mapAnticipo(page: PageObjectResponse): AnticipoSocio {
   const p = page.properties;
   return {
@@ -155,6 +161,7 @@ export function mapAnticipo(page: PageObjectResponse): AnticipoSocio {
     data: getDate(p, "Data") ?? "",
     importo: getNumber(p, "Importo"),
     stato: getSelect(p, "Stato") === "Pagato" ? "Pagato" : "Pianificato",
+    tipo: tipoAnticipo(getSelect(p, "Tipo")),
   };
 }
 
